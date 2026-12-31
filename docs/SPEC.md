@@ -67,6 +67,8 @@ souffle-claude-plugin/
   LICENSE                       MIT, "Copyright (c) 2026 damione1"
   README.md                     short, for contributors
   docs/SPEC.md
+  docs/manual-test.md           sessions with a model
+  docs/reviewer-guide.md        sample data for a reviewer
   souffle/                      the plugin
     .claude-plugin/plugin.json
     .claude-plugin/icon.png     1024 px, drawn from the app's docs/souffle-logo.svg
@@ -358,7 +360,7 @@ Sources: [checklist](https://claude.com/docs/plugins/pre-submission-checklist.md
 | Policy 2A to 2G: narrow descriptions, no hidden orders, no outside instructions | Satisfied. On 2E (no interference with other tools): `meeting-to-tickets` calls no tracker while it drafts, but a later request to create the tickets is not blocked |
 | Policy 3A: privacy link | Satisfied. The plugin README covers what Claude reads |
 | Policy 3B, 3C, 3E: support, how it works, three examples | Satisfied |
-| Policy 3D: test account with sample data | **Unknown**. There is no account. Offer the invented database; ask what a reviewer needs |
+| Policy 3D: test account with sample data | There is no account. `docs/reviewer-guide.md` gives the invented database, the prompts and the expected answers. Whether that is enough: **Unknown** |
 | Policy 4C: not mainly advertising | Satisfied [D]: the plugin does a job for people who have the app |
 | Policy 5A: helpful errors | **Depends on Soufflé** for search errors and dates. The skills soften it |
 | Policy 5B: small responses | Satisfied through `include` |
@@ -502,4 +504,4 @@ It stops at "Not logged in" with exit code 1, which is expected. The `init` line
 3. Check the icon before the first submission. The directory may take it only once.
 4. Ship the tool titles and read-only marks in Soufflé first (section 10, item 1), then raise the minimum Soufflé version in the README.
 5. Try the zip in Cowork.
-6. Decide what to offer a reviewer who has no Soufflé data (policy 3D).
+6. Give the reviewer the address of `docs/reviewer-guide.md` (policy 3D).
