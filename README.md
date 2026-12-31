@@ -1,6 +1,6 @@
 # Soufflé plugins for Claude
 
-This repository holds the Soufflé plugin, which lets Claude read the meetings that Soufflé saved on your Mac. To use it, read [the plugin's README](souffle/README.md).
+This repository holds the Soufflé plugin, which teaches Claude to search the meetings that Soufflé saved on your Mac. To use it, read [the plugin's README](souffle/README.md).
 
 ## Tests
 

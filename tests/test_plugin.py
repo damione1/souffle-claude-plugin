@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import stat
@@ -14,10 +15,8 @@ SKILLS = ("find-decision", "prepare-follow-up", "meeting-to-tickets")
 PLUGIN_FILES = {
     ".claude-plugin/icon.png",
     ".claude-plugin/plugin.json",
-    ".mcp.json",
     "LICENSE",
     "README.md",
-    "server/souffle-mcp.sh",
     "skills/find-decision/SKILL.md",
     "skills/prepare-follow-up/SKILL.md",
     "skills/meeting-to-tickets/SKILL.md",
@@ -53,19 +52,13 @@ class SpecifiedFiles(unittest.TestCase):
         section = read("docs", "SPEC.md").split("## 4. Exact files")[1]
         for path in (
             "souffle/.claude-plugin/plugin.json",
-            "souffle/.mcp.json",
-            "souffle/server/souffle-mcp.sh",
             ".claude-plugin/marketplace.json",
         ):
             with self.subTest(path=path):
                 self.assertEqual(read(path), block_after(section, f"`{path}`"))
 
-    def test_the_launcher_is_plain_and_executable(self):
-        script = read("souffle", "server", "souffle-mcp.sh")
-        for forbidden in ("$", "`", "*", ".."):
-            self.assertNotIn(forbidden, script)
-        entry = git_files("--stage", "souffle/server/souffle-mcp.sh")
-        self.assertEqual([line.split()[0] for line in entry], ["100755"])
+    def test_the_plugin_declares_no_server(self):
+        self.assertNotIn("mcpServers", json.loads(read("souffle", ".claude-plugin", "plugin.json")))
 
     def test_the_plugin_folder_holds_only_the_listed_files(self):
         found = set()

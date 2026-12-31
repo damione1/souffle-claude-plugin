@@ -1,8 +1,8 @@
 {
   "name": "souffle",
   "displayName": "Soufflé",
-  "version": "0.1.0",
-  "description": "Find decisions, prepare follow-ups and draft tickets from the meetings that Soufflé saved on your Mac. Needs the free Soufflé app.",
+  "version": "0.2.0",
+  "description": "Find decisions, prepare follow-ups and draft tickets from the meetings that Soufflé saved on your Mac. Needs the free Soufflé app, with its MCP server connected to Claude.",
   "author": { "name": "damione1", "url": "https://github.com/damione1" },
   "homepage": "https://usesouffle.app",
   "icon": "./.claude-plugin/icon.png",

@@ -2,7 +2,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 
@@ -11,11 +10,10 @@ import fixture
 DATABASE = fixture.require_database()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGIN = os.path.join(ROOT, "souffle")
-FAKE_SERVER = os.path.join(ROOT, "tests", "fake_server.py")
 APP_SERVER = "/Applications/Soufflé.app/Contents/MacOS/souffle-mcp"
 CLAUDE = os.environ.get("CLAUDE") or shutil.which("claude")
-SERVER = "plugin:souffle:souffle"
-TOOL_PREFIX = "mcp__plugin_souffle_souffle__"
+SERVERS = json.dumps({"mcpServers": {"souffle": {"command": APP_SERVER}}}, ensure_ascii=False)
+TOOL_PREFIX = "mcp__souffle__"
 TOOLS = {
     "list_meetings",
     "get_meeting",
@@ -71,21 +69,9 @@ class Validation(unittest.TestCase):
 
 @unittest.skipUnless(CLAUDE, "Claude Code was not found: set CLAUDE to its full path")
 class StartUp(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.folder = tempfile.mkdtemp(dir=os.path.dirname(os.path.dirname(DATABASE)))
-        cls.addClassCleanup(shutil.rmtree, cls.folder)
-        cls.log = os.path.join(cls.folder, "fake.log")
-        fake = os.path.join(cls.folder, "fake-plugin")
-        shutil.copytree(PLUGIN, fake)
-        launcher = os.path.join(fake, "server", "souffle-mcp.sh")
-        with open(launcher, "w", encoding="utf-8") as script:
-            script.write(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE_SERVER}" "{cls.log}"\n')
-        cls.fake_plugin = fake
-
-    def init(self, plugin, database):
+    def init(self, database, *arguments):
         result = run_claude(
-            self, database, "--plugin-dir", plugin, "-p", "hello",
+            self, database, "--plugin-dir", PLUGIN, *arguments, "-p", "hello",
             "--output-format", "stream-json", "--verbose", "--max-turns", "1",
         )
         for line in result.stdout.splitlines():
@@ -95,43 +81,26 @@ class StartUp(unittest.TestCase):
                     return message
         self.fail("No init line: " + result.stdout)
 
-    def received_database(self):
-        if os.path.exists(self.log):
-            os.remove(self.log)
-        self.init(self.fake_plugin, DATABASE)
-        with open(self.log, encoding="utf-8") as log:
-            return json.loads(log.readline())["SOUFFLE_DB"]
+    def with_server(self, database):
+        init = self.init(database, "--strict-mcp-config", "--mcp-config=" + SERVERS)
+        return init, {server["name"]: server["status"] for server in init["mcp_servers"]}
 
-    def plugin_for(self, database):
-        if self.received_database() == DATABASE:
-            return PLUGIN
-        copy = os.path.join(tempfile.mkdtemp(dir=self.folder), "plugin")
-        shutil.copytree(PLUGIN, copy)
-        path = os.path.join(copy, ".mcp.json")
-        with open(path, encoding="utf-8") as source:
-            config = json.load(source)
-        config["mcpServers"]["souffle"]["env"] = {"SOUFFLE_DB": database}
-        with open(path, "w", encoding="utf-8") as target:
-            json.dump(config, target)
-        return copy
-
-    def server_status(self, init):
-        return {server["name"]: server["status"] for server in init["mcp_servers"]}.get(SERVER)
-
-    def test_the_server_inherits_the_database(self):
-        self.assertEqual(self.received_database(), DATABASE)
+    def test_the_plugin_alone_starts_no_server(self):
+        init = self.init(DATABASE)
+        self.assertEqual(init["mcp_servers"], [])
+        self.assertLessEqual(SKILLS, set(init["skills"]))
 
     @unittest.skipUnless(os.access(APP_SERVER, os.X_OK), "Soufflé is not installed")
-    def test_real_launcher(self):
-        init = self.init(self.plugin_for(DATABASE), DATABASE)
-        self.assertEqual(self.server_status(init), "connected")
+    def test_with_the_server_of_the_app(self):
+        init, servers = self.with_server(DATABASE)
+        self.assertEqual(servers, {"souffle": "connected"})
         self.assertLessEqual({TOOL_PREFIX + tool for tool in TOOLS}, set(init["tools"]))
         self.assertLessEqual(SKILLS, set(init["skills"]))
 
     def test_missing_database(self):
-        absent = os.path.join(self.folder, "absent", "souffle.db")
-        init = self.init(self.plugin_for(absent), absent)
-        self.assertEqual(self.server_status(init), "failed")
+        absent = os.path.join(os.path.dirname(os.path.dirname(DATABASE)), "absent", "souffle.db")
+        init, servers = self.with_server(absent)
+        self.assertEqual(servers, {"souffle": "failed"})
         self.assertLessEqual(SKILLS, set(init["skills"]))
 
 

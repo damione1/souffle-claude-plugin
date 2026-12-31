@@ -8,8 +8,6 @@ import unittest
 import fixture
 
 DATABASE = fixture.require_database()
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LAUNCHER = os.path.join(ROOT, "souffle", "server", "souffle-mcp.sh")
 APP_SERVER = "/Applications/Soufflé.app/Contents/MacOS/souffle-mcp"
 TOOLS = {
     "list_meetings",
@@ -30,7 +28,7 @@ def temporary_folder(case):
 class Server:
     def __init__(self, database, home):
         self.process = subprocess.Popen(
-            [LAUNCHER],
+            [APP_SERVER],
             env=fixture.child_environment(database, home),
             cwd=home,
             stdin=subprocess.PIPE,
@@ -158,12 +156,13 @@ class InventedDatabase(unittest.TestCase):
         self.assertIsNone(meeting["structured_summary"])
 
 
+@needs_app
 class Failures(unittest.TestCase):
-    def run_to_the_end(self, launcher, database):
+    def test_missing_database(self):
         home = temporary_folder(self)
-        return subprocess.run(
-            [launcher],
-            env=fixture.child_environment(database, home),
+        result = subprocess.run(
+            [APP_SERVER],
+            env=fixture.child_environment(os.path.join(home, "souffle.db"), home),
             cwd=home,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
@@ -171,33 +170,10 @@ class Failures(unittest.TestCase):
             encoding="utf-8",
             timeout=20,
         )
-
-    def test_missing_app(self):
-        with open(LAUNCHER, encoding="utf-8") as source:
-            script = source.read()
-        self.assertEqual(script.count(APP_SERVER), 2)
-        copy = os.path.join(temporary_folder(self), "souffle-mcp.sh")
-        with open(copy, "w", encoding="utf-8") as target:
-            target.write(script.replace(APP_SERVER, "/Applications/Absent.app/souffle-mcp"))
-        os.chmod(copy, 0o755)
-        result = self.run_to_the_end(copy, DATABASE)
-        self.assertEqual(result.returncode, 1)
-        self.assertEqual(result.stdout, "")
-        self.assertEqual(
-            result.stderr,
-            "Soufflé was not found in /Applications. Install it from https://usesouffle.app"
-            " or move it there, open it once, then start a new Claude session.\n",
-        )
-
-    @needs_app
-    def test_missing_database(self):
-        absent = os.path.join(temporary_folder(self), "souffle.db")
-        result = self.run_to_the_end(LAUNCHER, absent)
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, "")
         self.assertIn("Launch Souffle at least once", result.stderr)
 
-    @needs_app
     def test_database_newer_than_the_server(self):
         database = fixture.build(os.path.join(temporary_folder(self), "newer"), version=9999)
         server = start(self, database)

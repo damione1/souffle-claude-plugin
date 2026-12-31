@@ -2,7 +2,7 @@
 
 **Ask Claude about the meetings that [Soufflé](https://usesouffle.app) saved on your Mac.**
 
-Soufflé is a free and open source Mac app for dictation and meeting transcription. It works locally. This plugin connects Claude to the read-only server that is already inside the app, and adds three skills:
+Soufflé is a free and open source Mac app for dictation and meeting transcription. It works locally, and it has its own read-only MCP server. This plugin teaches Claude to use that server well, with three skills:
 
 - **find-decision**: finds what was decided, with the meeting title, the date and the exact words.
 - **prepare-follow-up**: turns one meeting into decisions, actions, open questions and a draft message.
@@ -24,23 +24,29 @@ See also [Soufflé's privacy page](https://usesouffle.app/docs/privacy-and-data/
 - Soufflé 0.24.0 or later, in `/Applications`, opened at least once: `brew install --cask damione1/tap/souffle`
 - Claude Code, or Cowork on that same Mac
 
-It was tried with Claude Code. It has not been tried in Cowork yet.
+It was tried with Claude Code. In Cowork, it has not been tried yet with a server connected from Soufflé.
 
 ## Install
 
-For one session, from a copy of this folder:
+**1. Connect Soufflé to Claude, once.** The server is inside the app, not in this plugin. If Claude can already read your meetings, skip this step.
+
+For Claude Code, run this in a terminal:
 
 ```bash
-claude --plugin-dir /path/to/souffle
+claude mcp add --scope user souffle "/Applications/Soufflé.app/Contents/MacOS/souffle-mcp"
 ```
 
-The plugin is not published yet. Once its repository is public, this command will install it in Claude Code:
+For the Claude desktop app, open Soufflé's settings, then System, MCP server, and follow "Claude Desktop Config".
+
+**2. Install the plugin** in Claude Code:
 
 ```text
 /plugin install souffle --marketplace damione1/souffle-claude-plugin
 ```
 
-For Cowork, zip the `souffle` folder, then choose Add, Upload plugin on the [plugins page](https://claude.ai/customize/plugins/yours). This way has not been tried yet.
+Then start a new session.
+
+For Cowork, zip the `souffle` folder, then choose Add, Upload plugin on the [plugins page](https://claude.ai/customize/plugins/yours).
 
 ## Use
 
@@ -54,7 +60,7 @@ With its default permissions, Claude Code asks before it calls a Soufflé tool. 
 
 ## What it runs
 
-Claude starts `server/souffle-mcp.sh`. This short script runs `/Applications/Soufflé.app/Contents/MacOS/souffle-mcp`, the server inside the app. The server reads Soufflé's database and cannot write to it. If a meeting is being recorded, it asks the open app to save the latest words first.
+Nothing. The plugin holds only text: three skills and this page. Claude reads your meetings through Soufflé's server, which you connect yourself. That server reads Soufflé's database and cannot write to it. If a meeting is being recorded, it asks the open app to save the latest words first.
 
 ## Limits
 
@@ -65,18 +71,11 @@ Claude starts `server/souffle-mcp.sh`. This short script runs `/Applications/Sou
 - A summary can be older than its transcript. If you corrected the transcript later, the summary may still hold the old words, and Claude cannot see that.
 - Soufflé Nightly is not supported.
 
-## If you already added a "souffle" server
-
-Both servers start and Claude sees each tool twice. It is harmless, but it uses more context. To keep only the plugin's server:
-
-```bash
-claude mcp remove souffle
-```
-
 ## Troubleshooting
 
-- **Claude says that Soufflé is not connected.** Check that Soufflé is in `/Applications` and that you opened it once. Then type `/mcp` and choose Reconnect for the plugin's server, or start a new session.
-- **You just installed Soufflé and it still fails.** Claude Code can skip a server that failed for 15 minutes. Use Reconnect in `/mcp`, or wait.
+- **Claude says that Soufflé is not connected.** Check that Soufflé is in `/Applications` and that you opened it once. Then do step 1 of the installation, and start a new session.
+- **It works in one folder only.** The server was added for that folder. Run the command of step 1, which has `--scope user`.
+- **You just connected Soufflé and it still fails.** Claude Code can skip a server that failed for 15 minutes. Use Reconnect in `/mcp`, or wait.
 - **A message says that the database is newer than the server.** Update Soufflé, then start a new session.
 
 ## Support

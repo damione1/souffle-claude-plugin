@@ -4,22 +4,22 @@ This guide is for a reviewer who has no Soufflé recordings. Every meeting in it
 
 ## Set up
 
-You need a Mac with Apple silicon, Python 3 and Claude Code. Install the free Soufflé app, because the server is inside it. You do not have to open it.
+You need a Mac with Apple silicon, Python 3 and Claude Code. Install the free Soufflé app, because the MCP server is inside it. You do not have to open it.
 
 ```bash
 brew install --cask damione1/tap/souffle
 ```
 
-Then, from a copy of this repository, make the sample database and start Claude Code with the plugin, in the same terminal:
+The plugin holds only skills. Then, from a copy of this repository, make the sample database and start Claude Code with the plugin and Soufflé's server, in the same terminal:
 
 ```bash
 export SOUFFLE_DB="$(python3 tests/fixture.py "$(mktemp -d)/sample")"
-claude --plugin-dir ./souffle
+claude --plugin-dir ./souffle --strict-mcp-config --mcp-config '{"mcpServers":{"souffle":{"command":"/Applications/Soufflé.app/Contents/MacOS/souffle-mcp"}}}'
 ```
 
-`SOUFFLE_DB` tells the server to read the sample database instead of the one in the app. The server only reads it.
+`SOUFFLE_DB` tells the server to read the sample database instead of the one in the app. The server only reads it. `--strict-mcp-config` leaves out any other server for this session.
 
-Type `/mcp` to check that the plugin's `souffle` server is connected. Claude Code asks before it calls a Soufflé tool, unless you allowed it before.
+Type `/mcp` to check that the `souffle` server is connected. Claude Code asks before it calls a Soufflé tool, unless you allowed it before.
 
 ## Try each skill
 

@@ -1,7 +1,0 @@
-{
-  "mcpServers": {
-    "souffle": {
-      "command": "${CLAUDE_PLUGIN_ROOT}/server/souffle-mcp.sh"
-    }
-  }
-}

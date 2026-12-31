@@ -2,7 +2,14 @@
 
 Run on 2026-12-30 and 2026-12-31 (local time) with Claude Code 2.1.358, the model `claude-opus-5-6` and Soufflé 0.24.0. The data is the invented database of `tests/fixture.py`. The recipe is in section 12 of [the specification](SPEC.md), layer 3, with `claude -p`. Each case is one session with one prompt and no later reply. Unless a second run is noted, each case ran once. The Soufflé tools were allowed in advance.
 
-The plugin was then named `souffle-meetings`, and the records keep that name. The change of name did not touch the skill texts.
+The plugin was then named `souffle-meetings`, and the records keep that name. It also started Soufflé's server itself. The change of name and the removal of the server changed one rule in the skills: what to say when Soufflé is not connected.
+
+On 2026-12-31, two more sessions ran with the plugin named `souffle`, without a server of its own:
+
+- `prepare-follow-up` without Soufflé tools (criterion 26): it said that Soufflé is not connected, gave the steps to connect it, and stopped. Passed.
+- "What did we decide about the launch date of the booking page?" with the server given by `--mcp-config` (criteria 20, 21 and 22): both meetings, newest first, with exact quotes. Passed.
+
+The other cases were not run again.
 
 There were 22 sessions, in three rounds: 12, 7, then 3 after the last two sentences were added. "Current" texts are those of the last two rounds. Case 1 ran before the last change to the step on dictations. Each round began with a session on the fake server. Its `init` line showed only `plugin_souffle-meetings_souffle`, so no other Soufflé server was there.
 
