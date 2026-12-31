@@ -1,0 +1,12 @@
+{
+  "name": "souffle",
+  "description": "Plugins for Soufflé, the local dictation and meeting app for the Mac.",
+  "owner": { "name": "damione1" },
+  "plugins": [
+    {
+      "name": "souffle",
+      "source": "./souffle",
+      "description": "Find decisions, prepare follow-ups and draft tickets from the meetings that Soufflé saved on your Mac."
+    }
+  ]
+}
