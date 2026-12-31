@@ -5,6 +5,7 @@
   "description": "Find decisions, prepare follow-ups and draft tickets from the meetings that Soufflé saved on your Mac. Needs the free Soufflé app.",
   "author": { "name": "damione1", "url": "https://github.com/damione1" },
   "homepage": "https://usesouffle.app",
+  "icon": "./.claude-plugin/icon.png",
   "license": "MIT",
   "keywords": ["meetings", "transcripts", "dictation", "local", "mac"],
   "supportUrl": "https://github.com/damione1/souffle/issues",

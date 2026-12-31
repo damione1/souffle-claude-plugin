@@ -63,7 +63,7 @@ The plugin is a subfolder. Users receive only that folder. [V]
 ```text
 souffle-claude-plugin/
   .claude-plugin/marketplace.json
-  .gitignore                    .DS_Store, __pycache__/, *.pyc
+  .gitignore                    .DS_Store, __pycache__/, *.pyc, *.zip
   LICENSE                       MIT, "Copyright (c) 2026 damione1"
   README.md                     short, for contributors
   docs/SPEC.md
@@ -124,6 +124,7 @@ So a person who followed Soufflé's own setup gets the five tools twice. It is h
   "description": "Find decisions, prepare follow-ups and draft tickets from the meetings that Soufflé saved on your Mac. Needs the free Soufflé app.",
   "author": { "name": "damione1", "url": "https://github.com/damione1" },
   "homepage": "https://usesouffle.app",
+  "icon": "./.claude-plugin/icon.png",
   "license": "MIT",
   "keywords": ["meetings", "transcripts", "dictation", "local", "mac"],
   "supportUrl": "https://github.com/damione1/souffle/issues",
